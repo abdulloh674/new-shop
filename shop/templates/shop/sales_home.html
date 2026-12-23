@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grocery Store — Bosh sahifa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #dceeff 0%, #eef5fc 45%, #d6e8fb 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 24px rgba(30, 64, 175, 0.06);
+        }
+        .glass-soft {
+            background: rgba(255, 255, 255, 0.62);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+        }
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .sidebar-link {
+            min-height: 2.8rem;
+            border: 1px solid transparent;
+            color: #475569;
+            transition: background-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+        }
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.86);
+            color: #1d4ed8;
+            transform: translateX(2px);
+        }
+        .sidebar-link:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.35);
+            outline-offset: 2px;
+        }
+        .sidebar-link.is-active {
+            background: linear-gradient(110deg, #2563eb, #3978f6);
+            color: #fff;
+            box-shadow: 0 7px 16px rgba(37, 99, 235, 0.24);
+        }
+        .sidebar-link.is-active:hover {
+            color: #fff;
+            transform: translateX(2px);
+        }
+        .sidebar-link.is-active i {
+            color: #fff !important;
+        }
+        .sidebar-link i {
+            flex: 0 0 1.25rem;
+        }
+        .hero-carousel-track {
+            transition: transform 450ms ease;
+        }
+        .hero-carousel-slide {
+            flex: 0 0 100%;
+            min-width: 0;
+        }
+        .hero-carousel-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 9999px;
+            background: rgba(37, 99, 235, 0.35);
+            transition: width 180ms ease, background-color 180ms ease;
+        }
+        .hero-carousel-dot[aria-current="true"] {
+            width: 1.5rem;
+            background: #2563eb;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-carousel-track,
+            .hero-carousel-dot {
+                transition: none;
+            }
+        }
+        @media (max-width: 1023px) {
+            .sidebar-nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.45rem;
+            }
+        }
+    </style>
+</head>
+<body id="top" class="p-3 md:p-5">
+
+<div class="max-w-[1440px] mx-auto">
+    <!-- TOP NAVBAR -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-5 px-2">
+        <!-- Logo -->
+        <a href="{% url 'shop:sales_home' %}#top" class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/30">
+                <i class="fa-solid fa-basket-shopping text-lg"></i>
+            </div>
+            <div class="leading-tight">
+                <div class="font-extrabold text-slate-900 text-lg tracking-tight">grocery</div>
+                <div class="font-semibold text-slate-600 text-sm -mt-1">store</div>
+            </div>
+        </a>
+
+        <!-- Search Bar -->
+        <form action="{% url 'shop:sales_home' %}" method="get" class="flex-1 max-w-xl flex items-center glass-card rounded-2xl overflow-hidden p-1 pl-4">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% elif show_all_products %}<input type="hidden" name="all" value="1">{% endif %}
+            <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Mahsulot qidirish..."
+                   class="w-full bg-transparent outline-none text-sm text-slate-700 placeholder:text-slate-400">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-xl flex items-center justify-center transition">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </form>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-3 md:gap-5 text-sm">
+            <div class="relative">
+                <button type="button" data-menu-button="location-menu" class="flex items-center gap-1.5 font-medium text-slate-700 hover:text-blue-600" aria-expanded="false">
+                    <i class="fa-solid fa-location-dot text-blue-600"></i>
+                    <span data-location-label>Toshkent</span>
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </button>
+                <div id="location-menu" class="hidden absolute right-0 top-9 z-50 w-44 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl">
+                    <button type="button" data-location="Toshkent" class="w-full rounded-xl px-3 py-2 text-left text-slate-700 hover:bg-blue-50 hover:text-blue-700">Toshkent</button>
+                    <button type="button" data-location="Samarqand" class="w-full rounded-xl px-3 py-2 text-left text-slate-700 hover:bg-blue-50 hover:text-blue-700">Samarqand</button>
+                    <button type="button" data-location="Buxoro" class="w-full rounded-xl px-3 py-2 text-left text-slate-700 hover:bg-blue-50 hover:text-blue-700">Buxoro</button>
+                    <button type="button" data-location="Andijon" class="w-full rounded-xl px-3 py-2 text-left text-slate-700 hover:bg-blue-50 hover:text-blue-700">Andijon</button>
+                </div>
+            </div>
+
+            <div class="relative">
+                <button type="button" data-menu-button="language-menu" class="glass-card px-3 py-1.5 rounded-full font-semibold text-slate-700 flex items-center gap-1.5" aria-expanded="false">
+                    <span data-language-label>UZ</span>
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </button>
+                <div id="language-menu" class="hidden absolute right-0 top-10 z-50 w-28 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl">
+                    <button type="button" data-language="UZ" class="w-full rounded-xl px-3 py-2 text-left hover:bg-blue-50">UZ</button>
+                    <button type="button" data-language="RU" class="w-full rounded-xl px-3 py-2 text-left hover:bg-blue-50">RU</button>
+                </div>
+            </div>
+
+            <div class="relative">
+                <button type="button" data-menu-button="notification-menu" class="relative text-slate-700 hover:text-blue-600 text-lg" aria-expanded="false" aria-label="Bildirishnomalar">
+                    <i class="fa-regular fa-bell"></i>
+                    {% if order_count or cart_count %}
+                    <span class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">{{ order_count|add:cart_count }}</span>
+                    {% endif %}
+                </button>
+                <div id="notification-menu" class="hidden absolute right-0 top-10 z-50 w-72 rounded-2xl border border-slate-100 bg-white p-3 shadow-xl">
+                    <p class="font-bold text-slate-900 mb-2">Bildirishnomalar</p>
+                    {% if cart_count %}
+                    <a href="{% url 'shop:cart' %}" class="block rounded-xl bg-blue-50 px-3 py-2 text-xs text-slate-700 hover:bg-blue-100">Savatda {{ cart_count }} xil mahsulot bor.</a>
+                    {% elif order_count %}
+                    <p class="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-slate-700">Sizda {{ order_count }} ta buyurtma bor.</p>
+                    {% else %}
+                    <p class="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">Yangi bildirishnoma yo‘q.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="relative">
+                <button type="button" data-menu-button="profile-menu" class="text-slate-700 hover:text-blue-600 text-lg" aria-expanded="false" aria-label="Profil">
+                    <i class="fa-regular fa-user"></i>
+                </button>
+                <div id="profile-menu" class="hidden absolute right-0 top-10 z-50 w-52 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl">
+                    {% if user.is_authenticated %}
+                    <p class="px-3 py-2 text-xs font-bold text-slate-500">Salom, {{ user.first_name|default:user.username }}</p>
+                    <a href="{% url 'shop:cart' %}" class="block rounded-xl px-3 py-2 hover:bg-blue-50">Mening savatim</a>
+                    {% if user.is_staff %}<a href="{% url 'shop:admin_dashboard' %}" class="block rounded-xl px-3 py-2 hover:bg-blue-50">Admin panel</a>{% endif %}
+                    <a href="{% url 'shop:delete_account' %}" class="block rounded-xl px-3 py-2 text-red-600 hover:bg-red-50">Akkauntni o'chirish</a>
+                    {% else %}
+                    <a href="{% url 'shop:login' %}" class="block rounded-xl px-3 py-2 hover:bg-blue-50">Kirish</a>
+                    <a href="{% url 'shop:register' %}" class="block rounded-xl px-3 py-2 hover:bg-blue-50">Akkaunt ochish</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <a href="{% url 'shop:cart' %}" class="relative text-slate-700 hover:text-blue-600 text-lg" aria-label="Savat">
+                <i class="fa-solid fa-cart-shopping"></i>
+                {% if cart_count %}
+                <span class="absolute -top-1.5 -right-2.5 bg-blue-600 text-white text-[10px] font-bold min-w-4 h-4 px-1 rounded-full flex items-center justify-center">{{ cart_count }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- LEFT SIDEBAR -->
+        <aside class="lg:col-span-2 flex flex-col gap-4">
+            <nav aria-label="Mahsulot kategoriyalari" class="sidebar-nav glass-card rounded-3xl p-3">
+                <a href="{% url 'shop:sales_home' %}#top" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-semibold text-sm{% if not selected_category and not search_query and not show_all_products %} is-active{% endif %}"{% if not selected_category and not search_query and not show_all_products %} aria-current="page"{% endif %}>
+                    <i class="fa-solid fa-house w-5 text-center"></i>
+                    <span>Bosh sahifa</span>
+                </a>
+                <a href="{% url 'shop:sales_home' %}#discount-banner" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-medium text-sm">
+                    <i class="fa-solid fa-percent w-5 text-center text-blue-600"></i>
+                    <span>Chegirmalar</span>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=grocery#popular-products" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-medium text-sm{% if selected_category == 'grocery' %} is-active{% endif %}"{% if selected_category == 'grocery' %} aria-current="page"{% endif %}>
+                    <i class="fa-solid fa-basket-shopping w-5 text-center text-orange-500"></i>
+                    <span>Oziq-ovqat</span>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=sweets#popular-products" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-medium text-sm{% if selected_category == 'sweets' %} is-active{% endif %}"{% if selected_category == 'sweets' %} aria-current="page"{% endif %}>
+                    <i class="fa-solid fa-cookie-bite w-5 text-center text-amber-600"></i>
+                    <span>Shirinliklar</span>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=drinks#popular-products" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-medium text-sm{% if selected_category == 'drinks' %} is-active{% endif %}"{% if selected_category == 'drinks' %} aria-current="page"{% endif %}>
+                    <i class="fa-solid fa-bottle-water w-5 text-center text-sky-500"></i>
+                    <span>Ichimliklar</span>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=bakery#popular-products" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-medium text-sm{% if selected_category == 'bakery' %} is-active{% endif %}"{% if selected_category == 'bakery' %} aria-current="page"{% endif %}>
+                    <i class="fa-solid fa-bread-slice w-5 text-center text-amber-500"></i>
+                    <span>Nonlar</span>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=fruit_vegetable#popular-products" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-medium text-sm{% if selected_category == 'fruit_vegetable' %} is-active{% endif %}"{% if selected_category == 'fruit_vegetable' %} aria-current="page"{% endif %}>
+                    <i class="fa-solid fa-apple-whole w-5 text-center text-green-600"></i>
+                    <span>Meva va sabzavotlar</span>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=dairy#popular-products" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-medium text-sm{% if selected_category == 'dairy' %} is-active{% endif %}"{% if selected_category == 'dairy' %} aria-current="page"{% endif %}>
+                    <i class="fa-solid fa-cheese w-5 text-center text-yellow-500"></i>
+                    <span>Sut mahsulotlari</span>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?all=1#popular-products" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-2xl font-medium text-sm{% if show_all_products and not selected_category %} is-active{% endif %}"{% if show_all_products and not selected_category %} aria-current="page"{% endif %}>
+                    <i class="fa-solid fa-border-all w-5 text-center text-blue-600"></i>
+                    <span>Barcha mahsulotlar</span>
+                </a>
+            </nav>
+
+            <!-- First Order Promo Card -->
+            <div class="glass-card rounded-3xl p-4 text-center relative overflow-hidden">
+                <div class="flex items-center justify-center gap-2 mb-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center text-2xl shadow-lg">
+                        <i class="fa-solid fa-gift"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-[11px] font-medium text-slate-600 leading-tight">Birinchi<br>buyurtmaga</p>
+                        <p class="text-2xl font-extrabold text-slate-900 leading-none mt-0.5">-10%</p>
+                    </div>
+                </div>
+                <button class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+                    Hozir oling <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="lg:col-span-10 flex flex-col gap-5">
+            <!-- HERO BANNER -->
+            <section data-hero-carousel role="region" aria-roledescription="carousel" aria-label="Do‘kon takliflari" tabindex="0"
+                     class="rounded-3xl relative overflow-hidden border border-white/80 shadow-lg">
+                <div data-hero-track class="hero-carousel-track flex min-h-[320px]">
+                    <div data-hero-slide role="group" aria-roledescription="slide" aria-label="1 / 3" aria-hidden="false"
+                         class="hero-carousel-slide p-6 md:p-10"
+                         style="background: linear-gradient(110deg, #cbe4ff 0%, #e7f2ff 50%, #bdd8fb 100%);">
+                        <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-6 relative z-10">
+                            <div class="md:col-span-6">
+                                <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 leading-tight">
+                                    Har kuni yangi<br>mahsulotlar
+                                </h1>
+                                <p class="text-slate-600 mt-3 text-sm md:text-base max-w-sm">
+                                    Siz uchun eng sifatli va foydali mahsulotlar!
+                                </p>
+                                <a href="{% url 'shop:sales_home' %}?all=1#popular-products" class="inline-flex mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-full shadow-lg shadow-blue-500/30 transition text-sm">
+                                    Xarid qilish <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                                </a>
+                            </div>
+                            <div class="md:col-span-6 flex justify-center md:justify-end">
+                                <div class="w-full max-w-md h-52 md:h-60 rounded-3xl bg-white/40 backdrop-blur-sm border border-white/70 flex items-center justify-center relative">
+                                    <span class="text-8xl select-none" aria-hidden="true">🛒🥬🍎🧀🥛</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div data-hero-slide role="group" aria-roledescription="slide" aria-label="2 / 3" aria-hidden="true"
+                         class="hero-carousel-slide p-6 md:p-10"
+                         style="background: linear-gradient(110deg, #d9f6e8 0%, #effcf4 50%, #bcebd2 100%);">
+                        <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-6 relative z-10">
+                            <div class="md:col-span-6">
+                                <h2 class="text-3xl md:text-5xl font-extrabold text-slate-900 leading-tight">
+                                    Kundalik xarid<br>bir joyda
+                                </h2>
+                                <p class="text-slate-600 mt-3 text-sm md:text-base max-w-sm">
+                                    Kerakli mahsulotlarni tanlang va savatingizni qulay to‘ldiring.
+                                </p>
+                                <a href="{% url 'shop:sales_home' %}?all=1#popular-products" class="inline-flex mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-full shadow-lg shadow-emerald-500/30 transition text-sm">
+                                    Mahsulotlarni ko‘rish <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                                </a>
+                            </div>
+                            <div class="md:col-span-6 flex justify-center md:justify-end">
+                                <div class="w-full max-w-md h-52 md:h-60 rounded-3xl bg-white/45 backdrop-blur-sm border border-white/70 flex items-center justify-center">
+                                    <span class="text-8xl select-none" aria-hidden="true">🧺🥖🍅🥛</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div data-hero-slide role="group" aria-roledescription="slide" aria-label="3 / 3" aria-hidden="true"
+                         class="hero-carousel-slide p-6 md:p-10"
+                         style="background: linear-gradient(110deg, #fce7d7 0%, #fff5eb 50%, #f8d2b2 100%);">
+                        <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-6 relative z-10">
+                            <div class="md:col-span-6">
+                                <h2 class="text-3xl md:text-5xl font-extrabold text-slate-900 leading-tight">
+                                    Xaridingizni<br>oson rejalang
+                                </h2>
+                                <p class="text-slate-600 mt-3 text-sm md:text-base max-w-sm">
+                                    Mahsulotlarni ko‘rib chiqing va buyurtmangizni bugunoq rasmiylashtiring.
+                                </p>
+                                <a href="{% url 'shop:sales_home' %}?category=fruit_vegetable#popular-products" class="inline-flex mt-6 bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-3 rounded-full shadow-lg shadow-orange-500/30 transition text-sm">
+                                    Xaridni boshlash <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                                </a>
+                            </div>
+                            <div class="md:col-span-6 flex justify-center md:justify-end">
+                                <div class="w-full max-w-md h-52 md:h-60 rounded-3xl bg-white/45 backdrop-blur-sm border border-white/70 flex items-center justify-center">
+                                    <span class="text-8xl select-none" aria-hidden="true">🍎🧀🥕🍞</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div role="group" class="absolute bottom-4 left-5 flex items-center gap-2 z-20" aria-label="Slayd tanlash">
+                    <button type="button" class="hero-carousel-dot" data-hero-dot="0" aria-label="1-slayd" aria-current="true"></button>
+                    <button type="button" class="hero-carousel-dot" data-hero-dot="1" aria-label="2-slayd" aria-current="false"></button>
+                    <button type="button" class="hero-carousel-dot" data-hero-dot="2" aria-label="3-slayd" aria-current="false"></button>
+                </div>
+                <div class="absolute bottom-4 right-5 flex gap-2 z-20">
+                    <button type="button" data-hero-previous class="w-9 h-9 rounded-full bg-white/85 hover:bg-white text-blue-600 flex items-center justify-center shadow transition" aria-label="Oldingi slayd">
+                        <i class="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" data-hero-next class="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow transition" aria-label="Keyingi slayd">
+                        <i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- CATEGORY CARDS ROW -->
+            <section class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3.5">
+                <a href="{% url 'shop:sales_home' %}?category=grocery#popular-products" class="glass-card rounded-2xl p-3 text-center hover:-translate-y-1 transition">
+                    <div class="h-20 bg-white/70 rounded-xl flex items-center justify-center text-4xl mb-2">🧺</div>
+                    <p class="text-xs font-semibold text-slate-800">Oziq-ovqat</p>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=drinks#popular-products" class="glass-card rounded-2xl p-3 text-center hover:-translate-y-1 transition">
+                    <div class="h-20 bg-white/70 rounded-xl flex items-center justify-center text-4xl mb-2">🥤</div>
+                    <p class="text-xs font-semibold text-slate-800">Ichimliklar</p>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=sweets#popular-products" class="glass-card rounded-2xl p-3 text-center hover:-translate-y-1 transition">
+                    <div class="h-20 bg-white/70 rounded-xl flex items-center justify-center text-4xl mb-2">🍫</div>
+                    <p class="text-xs font-semibold text-slate-800">Shirinliklar</p>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=bakery#popular-products" class="glass-card rounded-2xl p-3 text-center hover:-translate-y-1 transition">
+                    <div class="h-20 bg-white/70 rounded-xl flex items-center justify-center text-4xl mb-2">🍞</div>
+                    <p class="text-xs font-semibold text-slate-800">Nonlar</p>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=fruit_vegetable#popular-products" class="glass-card rounded-2xl p-3 text-center hover:-translate-y-1 transition">
+                    <div class="h-20 bg-white/70 rounded-xl flex items-center justify-center text-4xl mb-2">🍅</div>
+                    <p class="text-xs font-semibold text-slate-800">Meva va sabzavotlar</p>
+                </a>
+                <a href="{% url 'shop:sales_home' %}?category=dairy#popular-products" class="glass-card rounded-2xl p-3 text-center hover:-translate-y-1 transition">
+                    <div class="h-20 bg-white/70 rounded-xl flex items-center justify-center text-4xl mb-2">🥛</div>
+                    <p class="text-xs font-semibold text-slate-800">Sut mahsulotlari</p>
+                </a>
+            </section>
+
+            <!-- POPULAR PRODUCTS & STORE STATS -->
+            <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                <!-- Popular Products -->
+                <div id="popular-products" class="xl:col-span-8 glass-card rounded-3xl p-5 scroll-mt-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="text-amber-400"><i class="fa-solid fa-star"></i></span>
+                            {% if selected_category_label %}{{ selected_category_label }}{% elif show_all_products %}Barcha mahsulotlar{% else %}Mashhur mahsulotlar{% endif %}
+                        </h2>
+                        <a href="{% url 'shop:sales_home' %}#popular-products" class="text-xs font-semibold text-blue-600 hover:underline">
+                            Barchasi <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+                        {% for product in featured_products %}
+                        <article class="bg-white/85 rounded-2xl p-3 border border-white hover:shadow-md transition relative">
+                            <button type="button" class="absolute top-3 right-3 z-10 text-slate-400 hover:text-red-500" aria-label="{{ product.name }}ni sevimlilarga qo'shish">
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+                            <a href="{% url 'shop:product_detail' product.pk %}" class="block" aria-label="{{ product.name }} haqida batafsil">
+                                <div class="h-28 flex items-center justify-center text-6xl mb-2">{{ product.emoji }}</div>
+                                <h3 class="font-bold text-sm text-slate-800">{{ product.name }}</h3>
+                                <p class="text-xs text-slate-400 mb-3">{{ product.unit }}</p>
+                            </a>
+                            <div class="flex items-end justify-between gap-2">
+                                <div>
+                                    <p class="font-extrabold text-sm text-slate-900">{{ product.price|floatformat:"0" }} so'm</p>
+                                </div>
+                                <a href="{% url 'shop:product_detail' product.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-2.5 py-2 rounded-lg transition">
+                                    Sotib olish
+                                </a>
+                            </div>
+                        </article>
+                        {% empty %}
+                        <p class="col-span-full text-sm text-slate-500">Hozircha mahsulotlar yo'q.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Daily Shopping -->
+                <div class="xl:col-span-4 glass-card rounded-3xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-basket-shopping text-blue-600"></i>
+                            Kunlik xaridlar
+                        </h2>
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="rounded-2xl bg-blue-50/80 p-3">
+                                <p class="text-[11px] text-slate-500">Bugun xarid qilindi</p>
+                                <p class="text-lg font-extrabold text-slate-900">{{ daily_quantity|floatformat:"-2" }} <span class="text-xs font-semibold text-slate-500">miqdor</span></p>
+                            </div>
+                            <div class="rounded-2xl bg-emerald-50/80 p-3">
+                                <p class="text-[11px] text-slate-500">Jami xarajat</p>
+                                <p class="text-lg font-extrabold text-slate-900">{{ daily_total|floatformat:"0" }} <span class="text-xs font-semibold text-slate-500">so'm</span></p>
+                            </div>
+                        </div>
+                        {% if daily_orders %}
+                        <p class="text-xs font-medium text-emerald-700 mb-3">
+                            <i class="fa-solid fa-circle-check mr-1"></i>
+                            Bugungi xaridlaringiz hisoblandi.
+                        </p>
+                        {% else %}
+                        <p class="text-xs text-slate-500 mb-3">Bugun hali xarid qilinmagan.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="space-y-2 border-t border-slate-200/70 pt-3">
+                        <p class="text-xs font-bold text-slate-700">Bugun xarid qilish uchun</p>
+                        {% for product in daily_products %}
+                        <div class="flex items-center gap-2.5 rounded-xl bg-white/70 px-2.5 py-2">
+                            <span class="text-xl" aria-hidden="true">{{ product.emoji }}</span>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-xs font-semibold text-slate-800">{{ product.name }}</p>
+                                <p class="text-[11px] text-slate-500">{{ product.price|floatformat:"0" }} so'm</p>
+                            </div>
+                            <a href="{% url 'shop:product_detail' product.pk %}" class="rounded-lg bg-blue-600 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-blue-700" aria-label="{{ product.name }}ni sotib olish">
+                                Olish
+                            </a>
+                        </div>
+                        {% empty %}
+                        <p class="text-xs text-slate-500">Hozircha mahsulotlar yo'q.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- BOTTOM PROMO & SERVICES -->
+            <section class="flex grid grid-cols-1 xl:grid-cols-12 gap-5">
+                <!-- Big Discount Banner -->
+                <div id="discount-banner" class="xl:col-span-7 rounded-3xl p-6 text-white flex items-center justify-between relative overflow-hidden shadow-lg scroll-mt-5"
+                     style="background: linear-gradient(120deg, #1d4ed8 0%, #3b82f6 55%, #93c5fd 100%);">
+                    <div class="z-10">
+                        <h3 class="text-2xl font-extrabold">Katta chegirma!</h3>
+                        <p class="text-blue-100 text-xs mt-1 max-w-[200px]">
+                            100 dan ortiq mahsulotlarda 50% gacha chegirma
+                        </p>
+                        <a href="{% url 'shop:sales_home' %}#popular-products" class="inline-flex mt-4 bg-blue-800/70 hover:bg-blue-900 text-white text-xs font-semibold px-4 py-2 rounded-full transition">
+                            Batafsil <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                    <div class="z-10 flex items-center gap-4">
+                        <span class="text-5xl md:text-6xl font-black text-white/95 drop-shadow">-50%</span>
+                        <span class="hidden sm:inline text-6xl">🛒</span>
+                    </div>
+                </div>
+
+                <!-- 3 Feature Badges -->
+            </section>
+            <div id="service-badges" class="xl:col-span-5 grid grid-cols-3 gap-2 md:gap-[550px] scroll-mt-5">
+                    <a href="{% url 'shop:fast_delivery' %}" class="w-[350px] glass-card rounded-2xl min-h-[112px] px-3 py-4 flex flex-col items-center justify-center text-center hover:-translate-y-1 transition">
+                        <div class="w-11 h-11 rounded-2xl bg-white/80 text-blue-600 flex items-center justify-center text-lg mb-2 shadow-sm">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <p class="text-[11px] sm:text-xs font-bold leading-tight text-slate-800">Tez yetkazib berish</p>
+                    </a>
+
+                    <a href="{% url 'shop:support_24_7' %}" class="w-[350px] glass-card rounded-2xl min-h-[112px] px-3 py-4 flex flex-col items-center justify-center text-center hover:-translate-y-1 transition">
+                        <div class="w-11 h-11 rounded-2xl bg-white/80 text-blue-600 flex items-center justify-center text-lg mb-2 shadow-sm">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <p class="text-[11px] sm:text-xs font-bold leading-tight text-slate-800">24/7 Qo'llab-quvvatlash</p>
+                    </a>
+                </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.documentElement.style.scrollBehavior = 'smooth';
+
+    document.querySelectorAll('[data-menu-button]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const menuId = button.dataset.menuButton;
+            const menu = document.getElementById(menuId);
+            const shouldOpen = menu.classList.contains('hidden');
+
+            document.querySelectorAll('[data-menu-button]').forEach((otherButton) => {
+                document.getElementById(otherButton.dataset.menuButton).classList.add('hidden');
+                otherButton.setAttribute('aria-expanded', 'false');
+            });
+
+            if (shouldOpen) {
+                menu.classList.remove('hidden');
+                button.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-location]').forEach((button) => {
+        button.addEventListener('click', () => {
+            document.querySelector('[data-location-label]').textContent = button.dataset.location;
+            document.getElementById('location-menu').classList.add('hidden');
+            document.querySelector('[data-menu-button="location-menu"]').setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    document.querySelectorAll('[data-language]').forEach((button) => {
+        button.addEventListener('click', () => {
+            document.querySelector('[data-language-label]').textContent = button.dataset.language;
+            document.documentElement.lang = button.dataset.language === 'RU' ? 'ru' : 'uz';
+            document.getElementById('language-menu').classList.add('hidden');
+            document.querySelector('[data-menu-button="language-menu"]').setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    document.addEventListener('click', () => {
+        document.querySelectorAll('[data-menu-button]').forEach((button) => {
+            document.getElementById(button.dataset.menuButton).classList.add('hidden');
+            button.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    const heroCarousel = document.querySelector('[data-hero-carousel]');
+    if (heroCarousel) {
+        const heroTrack = heroCarousel.querySelector('[data-hero-track]');
+        const heroSlides = Array.from(heroCarousel.querySelectorAll('[data-hero-slide]'));
+        const heroDots = Array.from(heroCarousel.querySelectorAll('[data-hero-dot]'));
+        let activeHeroSlide = 0;
+
+        function showHeroSlide(index) {
+            activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
+            heroTrack.style.transform = `translateX(-${activeHeroSlide * 100}%)`;
+            heroSlides.forEach((slide, slideIndex) => {
+                const isActive = slideIndex === activeHeroSlide;
+                slide.setAttribute('aria-hidden', String(!isActive));
+                slide.inert = !isActive;
+            });
+            heroDots.forEach((dot, dotIndex) => {
+                dot.setAttribute('aria-current', String(dotIndex === activeHeroSlide));
+            });
+        }
+
+        heroCarousel.querySelector('[data-hero-previous]').addEventListener('click', () => {
+            showHeroSlide(activeHeroSlide - 1);
+        });
+        heroCarousel.querySelector('[data-hero-next]').addEventListener('click', () => {
+            showHeroSlide(activeHeroSlide + 1);
+        });
+        heroDots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                showHeroSlide(Number(dot.dataset.heroDot));
+            });
+        });
+        heroCarousel.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                showHeroSlide(activeHeroSlide - 1);
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                showHeroSlide(activeHeroSlide + 1);
+            }
+        });
+        showHeroSlide(activeHeroSlide);
+    }
+
+</script>
+
+</body>
+</html>

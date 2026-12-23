@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grocery Store — Konfet</title>
+  <style>
+    :root {
+      --bg-grad-1: #eaf3ff;
+      --bg-grad-2: #dceaff;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --text: #0f172a;
+      --muted: #5b6b82;
+      --primary: #155eef;
+      --primary-hover: #0e4bc7;
+      --primary-soft: #e6efff;
+      --accent-orange: #ff5a1f;
+      --success: #129954;
+      --success-soft: #e6f7ee;
+      --border: #dce7f7;
+      --shadow: 0 14px 36px rgba(21, 67, 145, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, #ffffff 0%, transparent 40%),
+        radial-gradient(circle at 92% 15%, #c8e0ff 0%, transparent 45%),
+        radial-gradient(circle at 80% 90%, #d4e7ff 0%, transparent 45%),
+        linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+      padding: 18px;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: rgba(247, 250, 255, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 18px 20px 24px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 20px;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 16px;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pills a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .nav-pills a.active,
+    .nav-pills a:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--accent-orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #60a5fa, #1d4ed8);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 18px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .side-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.18s;
+    }
+
+    .side-item:hover,
+    .side-item.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .side-pill {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 11px;
+      padding: 2px 7px;
+    }
+
+    .side-item.active .side-pill {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .bonus-card {
+      background: linear-gradient(145deg, #2563eb, #1e40af);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 13px;
+    }
+
+    .bonus-card strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    /* Content Area */
+    .breadcrumbs {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .breadcrumbs span {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    /* Gallery */
+    .gallery-wrap {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .thumb {
+      width: 70px;
+      height: 70px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: #f3f7ff;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .thumb.active {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .stage {
+      position: relative;
+      min-height: 310px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #dcebff 68%, #c7defd 100%);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .discount-tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--accent-orange);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .stock-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .hero-candy {
+      font-size: 112px;
+      filter: drop-shadow(0 20px 26px rgba(15, 23, 42, 0.22));
+      transform: translateY(-6px);
+      transition: transform 0.25s ease;
+    }
+
+    .pedestal {
+      position: absolute;
+      bottom: 24px;
+      width: 190px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, #74a9ff, #3b82f6, #93c5fd);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Product Details */
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .chip.green {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .stars { color: #f59e0b; letter-spacing: 1px; }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .price-now {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .price-old {
+      font-size: 17px;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .price-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .desc {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    .buy-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .qty-box button {
+      width: 42px;
+      height: 46px;
+      border: 0;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .qty-box span {
+      min-width: 36px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 190px;
+      height: 48px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-heart {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 19px;
+      cursor: pointer;
+    }
+
+    .perks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .perk {
+      background: #f5f9ff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 12px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .perk strong {
+      display: block;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    /* Bottom Grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+
+    .about-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .about-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .about-card p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .link-btn {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .promo-card {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .promo-card h2 { margin: 0 0 6px; font-size: 22px; }
+    .promo-card p { margin: 0; opacity: 0.92; font-size: 14px; }
+
+    .promo-btn {
+      background: #fff;
+      color: var(--primary);
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.25s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .layout, .product-grid, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .gallery-wrap { grid-template-columns: 1fr; }
+      .thumbs { flex-direction: row; }
+      .perks { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button>
+        <a class="brand" href="{% url 'shop:sales_home' %}">
+        <div class="brand-icon">🛒</div>
+        <div>grocery<small>store</small></div>
+      </a>
+      </button>
+
+      <label class="search-box">
+        <span>🔍</span>
+        <input id="searchInput" type="search" placeholder="Qidiruv..." />
+      </label>
+
+      <nav class="nav-pills">
+        <a class="active" href="#">Bosh sahifa</a>
+        <a href="#">Katalog</a>
+        <a href="#">Aksiyalar</a>
+        <a href="#">Yangiliklar</a>
+        <a href="#">Biz bilan bog'lanish</a>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn" title="Sevimlilar">♡</button>
+        <button class="icon-btn" id="topCartBtn" title="Savatcha">
+          🔔
+          <span class="badge-count" id="cartBadge">2</span>
+        </button>
+        <div class="avatar">M</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="side-menu">
+          <a class="side-item active" href="#">🏠 Bosh sahifa</a>
+          <a class="side-item" href="#">📦 Katalog</a>
+          <a class="side-item" href="#">🏷️ Aksiyalar</a>
+          <a class="side-item" href="#">❤️ Sevimlilar</a>
+          <a class="side-item" href="#">🛒 Savatcha <span class="side-pill" id="sideCartCount">2</span></a>
+          <a class="side-item" href="#">🧾 Buyurtmalar</a>
+          <a class="side-item" href="#">👤 Profil</a>
+          <a class="side-item" href="#">⚙️ Sozlamalar</a>
+          <a class="side-item" href="#">❓ Yordam</a>
+        </div>
+
+        <div class="bonus-card">
+          <strong>🎁 Har xaridda Bonus oling!</strong>
+          Ballar keyingi buyurtmada ishlaydi.
+        </div>
+      </aside>
+
+      <main>
+        <div class="breadcrumbs">Bosh sahifa &gt; <span>Konfet</span></div>
+
+        <section class="product-grid">
+          <div class="card gallery-wrap">
+            <div class="thumbs" id="thumbs">
+              <button class="thumb active" data-icon="🍬" data-title="Konfet" aria-label="Konfet">🍬</button>
+              <button class="thumb" data-icon="🍫" data-title="Shokolad" aria-label="Shokolad">🍫</button>
+              <button class="thumb" data-icon="🧸" data-title="Marmelad" aria-label="Marmelad">🧸</button>
+              <button class="thumb" data-icon="🍭" data-title="Lollipop" aria-label="Lollipop">🍭</button>
+            </div>
+
+            <div class="stage">
+              <span class="discount-tag">🔥 -20%</span>
+              <span class="stock-tag">● Mavjud</span>
+              <div class="hero-candy" id="heroIcon">🍬</div>
+              <div class="pedestal"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="chips">
+              <span class="chip">⚡ Mashhur mahsulot</span>
+              <span class="chip green">✓ Sifat kafolati</span>
+            </div>
+
+            <h1 id="productTitle">Konfet</h1>
+            <div class="rating-row">
+              <span class="stars">★★★★★</span>
+              <strong>4.8</strong>
+              <span>(12 948 ta sharh)</span>
+            </div>
+
+            <div class="price-row">
+              <span class="price-now">18 000 so'm</span>
+              <span class="price-old">22 000 so'm</span>
+              <span class="price-badge">-20%</span>
+            </div>
+
+            <p class="desc">
+              Choy uchun turli xil mazali konfetlar.<br />
+              Sifatli va mazali.
+            </p>
+
+            <div class="buy-row">
+              <div class="qty-box">
+                <button id="minusBtn" type="button">−</button>
+                <span id="qtyValue">1</span>
+                <button id="plusBtn" type="button">+</button>
+              </div>
+              <button class="btn-primary" id="addToCartBtn" type="button">
+                🛒 Savatchaga qo'shish
+              </button>
+              <button class="btn-heart" id="favBtn" type="button" aria-label="Sevimlilar">♡</button>
+            </div>
+
+            <div class="perks">
+              <div class="perk">🚚<strong>Yetkazib berish</strong>1-2 kun</div>
+              <div class="perk">🛡️<strong>Sifat kafolati</strong>100%</div>
+              <div class="perk">🎧<strong>24/7</strong>Qo'llab-quvvatlash</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <div class="card about-card">
+            <div>
+              <h2>📊 Mahsulot haqida</h2>
+              <p>
+                Mazali va sifatli konfetlar — har qanday vaziyatda kayfiyatni ko'taradi.
+                Yangi ta'm, yuqori sifat va zo'r tanlov!
+              </p>
+              <a class="link-btn" href="#">Batafsil ma'lumot →</a>
+            </div>
+            <div style="font-size: 64px;"> bowl 🥣</div>
+          </div>
+
+          <div class="promo-card">
+            <div>
+              <h2>Ajoyib taklif!</h2>
+              <p>Konfet xarid qiling va bonus oling!</p>
+            </div>
+            <button class="promo-btn" type="button">Batafsil →</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const thumbs = document.querySelectorAll('.thumb');
+    const heroIcon = document.getElementById('heroIcon');
+    const productTitle = document.getElementById('productTitle');
+    const qtyValue = document.getElementById('qtyValue');
+    const minusBtn = document.getElementById('minusBtn');
+    const plusBtn = document.getElementById('plusBtn');
+    const addToCartBtn = document.getElementById('addToCartBtn');
+    const cartBadge = document.getElementById('cartBadge');
+    const sideCartCount = document.getElementById('sideCartCount');
+    const favBtn = document.getElementById('favBtn');
+    const toast = document.getElementById('toast');
+
+    let qty = 1;
+    let cartCount = 2;
+    let isFav = false;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    thumbs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        thumbs.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        heroIcon.textContent = btn.dataset.icon;
+        productTitle.textContent = btn.dataset.title;
+      });
+    });
+
+    minusBtn.addEventListener('click', () => {
+      if (qty > 1) {
+        qty -= 1;
+        qtyValue.textContent = qty;
+      }
+    });
+
+    plusBtn.addEventListener('click', () => {
+      qty += 1;
+      qtyValue.textContent = qty;
+    });
+
+    addToCartBtn.addEventListener('click', () => {
+      cartCount += qty;
+      cartBadge.textContent = cartCount;
+      sideCartCount.textContent = cartCount;
+      showToast(`${productTitle.textContent} (${qty} dona) savatchaga qo'shildi`);
+    });
+
+    favBtn.addEventListener('click', () => {
+      isFav = !isFav;
+      favBtn.textContent = isFav ? '♥' : '♡';
+      favBtn.style.color = isFav ? '#e11d48' : 'inherit';
+      showToast(isFav ? "Sevimlilarga qo'shildi" : "Sevimlilardan o'chirildi");
+    });
+  </script>
+</body>
+</html>

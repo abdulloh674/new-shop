@@ -1,0 +1,36 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Buyurtma qabul qilindi | Yangi Savat{% endblock %}
+
+{% block content %}
+    {% for item in order_lines %}
+        <section class="confirmation-card">
+            <div class="confirmation-count">
+                <span class="counter-order-count">{{ forloop.counter }}</span>
+                <span class="confirmation-icon" aria-hidden="true">✓</span>
+            </div>
+            <dl class="order-summary">
+                <div><dt>Mahsulot</dt><dd>{{ item.product.name }}</dd></div>
+                <div><dt>Miqdori</dt><dd>{{ item.quantity|floatformat:"-2" }} {{ item.product.unit }}</dd></div>
+                <div><dt>Narxi</dt><dd>{{ item.unit_price|floatformat:"0" }} so‘m / {{ item.product.unit }}</dd></div>
+                <div><dt>Telefon raqami</dt><dd>{{ item.order.phone }}</dd></div>
+                <div>
+                    <dt>Yetkazish joyi</dt>
+                    <dd>
+                        {% if item.order.delivery_method == 'courier' %}
+                            {{ item.order.delivery_address }}
+                        {% else %}
+                            Do‘kondan olib kelish
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+            <a class="primary-button button-link" href="{% url 'shop:sales_home' %}">Do‘konga qaytish</a>
+        </section>
+    {% empty %}
+        <section class="confirmation-card">
+            <p class="empty-state">Buyurtma tafsilotlari topilmadi.</p>
+            <a class="primary-button button-link" href="{% url 'shop:sales_home' %}">Do‘konga qaytish</a>
+        </section>
+    {% endfor %}
+{% endblock %}

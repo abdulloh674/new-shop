@@ -1,0 +1,96 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Savat | Yangi Savat{% endblock %}
+
+{% block content %}
+    <section class="cart-page">
+        <div class="cart-heading">
+            <div>
+                <p class="eyebrow">YANGI SAVAT</p>
+                <h1>Savatingiz</h1>
+                <p class="intro-copy">Mahsulotlar alohida ko‘rsatiladi. Buyurtmani tasdiqlashdan oldin tekshirib chiqing.</p>
+            </div>
+            <a class="back-link" href="{% url 'shop:sales_home' %}">← Mahsulot tanlash</a>
+        </div>
+
+        {% if missing_product_ids %}
+            <p class="form-errors">Savatda mavjud bo‘lmagan mahsulot bor. Uni olib tashlang.</p>
+            {% for product_id in missing_product_ids %}
+                <form method="post" class="cart-remove-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ product_id }}">
+                    <button class="secondary-button" type="submit" name="action" value="remove">Mavjud bo‘lmagan mahsulotni olib tashlash</button>
+                </form>
+            {% endfor %}
+        {% endif %}
+
+        {% if cart_items %}
+            <div class="cart-layout">
+                <section class="cart-items" aria-label="Savatdagi mahsulotlar">
+                    {% for item in cart_items %}
+                        <article class="cart-item">
+                            <div class="cart-item-info">
+                                <span class="product-emoji" aria-hidden="true">{{ item.product.emoji }}</span>
+                                <div>
+                                    <h2>{{ item.product.name }}</h2>
+                                    <p>Savatda: {{ item.quantity|floatformat:"-2" }} {{ item.product.unit }}</p>
+                                    <p>{{ item.product.price|floatformat:"0" }} so‘m / {{ item.product.unit }}</p>
+                                    {% if not item.product.is_available %}
+                                        <span class="field-error">Bu mahsulot hozir sotuvda yo‘q.</span>
+                                    {% elif item.quantity > item.product.stock %}
+                                        <span class="field-error">Omborda faqat {{ item.product.stock|floatformat:"-2" }} {{ item.product.unit }} qolgan.</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <form method="post" class="cart-item-controls">
+                                {% csrf_token %}
+                                <input type="hidden" name="product_id" value="{{ item.product.pk }}">
+                                <div class="form-field">
+                                    {{ item.form.quantity.label_tag }}
+                                    {{ item.form.quantity }}
+                                    {% for error in item.form.quantity.errors %}
+                                        <span class="field-error">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                                <button class="secondary-button" type="submit" name="action" value="update">Yangilash</button>
+                                <button class="text-button" type="submit" name="action" value="remove">Olib tashlash</button>
+                            </form>
+                            <strong class="cart-item-total">{{ item.line_total|floatformat:"0" }} so‘m</strong>
+                        </article>
+                    {% endfor %}
+                    <div class="total-box cart-total">
+                        <span>Savat jami</span>
+                        <strong>{{ cart_total|floatformat:"0" }} so‘m</strong>
+                    </div>
+                </section>
+
+                <section class="order-panel checkout-panel" aria-labelledby="checkout-title">
+                    <h2 id="checkout-title">Buyurtmani rasmiylashtirish</h2>
+                    <form method="post" class="order-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="checkout">
+                        {% if checkout_form.non_field_errors %}
+                            <div class="form-errors">{{ checkout_form.non_field_errors }}</div>
+                        {% endif %}
+                        {% for field in checkout_form %}
+                            <div class="form-field{% if field.name == 'delivery_method' %} delivery-field{% endif %}">
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {% if field.name == 'delivery_address' %}
+                                    <small>Kuryer orqali yetkazishda manzilni kiriting.</small>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <button class="primary-button" type="submit">Buyurtmani tasdiqlash</button>
+                    </form>
+                </section>
+            </div>
+        {% else %}
+            <p class="empty-state">Savatingiz hozircha bo‘sh.</p>
+            <a class="primary-button" href="{% url 'shop:sales_home' %}">Mahsulot tanlash</a>
+        {% endif %}
+    </section>
+{% endblock %}

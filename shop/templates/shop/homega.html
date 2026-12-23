@@ -1,0 +1,166 @@
+<!-- GROCERY STORE SPLASH OVERLAY -->
+<div class="ys-splash" id="ysSplash" aria-hidden="true">
+  <div class="ys-splash-card">
+    <div class="ys-splash-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M17.21 9l-4.38-6.56a1 1 0 0 0-1.66 0L6.79 9H2c-.55 0-1 .45-1 1 0 .09.01.18.04.27l2.54 9.27c.23.84 1 1.46 1.92 1.46h13c.92 0 1.69-.62 1.93-1.46l2.54-9.27L23 10c0-.55-.45-1-1-1h-4.79zM9 9l3-4.4L15 9H9zm3 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+      </svg>
+    </div>
+    <div class="ys-splash-text">
+      <strong>grocery</strong>
+      <span>store</span>
+    </div>
+  </div>
+
+  <div class="ys-splash-bottom">
+    <div class="ys-splash-spinner"></div>
+    <div class="ys-splash-title">Yuklanmoqda...</div>
+    <div class="ys-splash-sub">Welcome to Grocery Store</div>
+  </div>
+</div>
+
+<style>
+  .ys-splash {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    /* 2-rasmdagi oziq-ovqat fon rasmi: o'zingizning fayl yo'lini yozing */
+    background: url("/static/images/grocery-splash.jpg") no-repeat center center / cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+
+  .ys-splash::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.04) 0%,
+      rgba(0, 0, 0, 0.14) 62%,
+      rgba(0, 0, 0, 0.56) 100%
+    );
+    pointer-events: none;
+  }
+
+  .ys-splash.is-done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .ys-splash-card {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 24px 36px;
+    border-radius: 26px;
+    background: rgba(244, 246, 248, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+  }
+
+  .ys-splash-icon {
+    width: 74px;
+    height: 74px;
+    border-radius: 20px;
+    background: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+  }
+
+  .ys-splash-icon svg {
+    width: 40px;
+    height: 40px;
+    fill: #ffffff;
+  }
+
+  .ys-splash-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.02;
+  }
+
+  .ys-splash-text strong {
+    font-size: 36px;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: -0.6px;
+  }
+
+  .ys-splash-text span {
+    font-size: 27px;
+    font-weight: 400;
+    color: #4b5563;
+    margin-top: 2px;
+  }
+
+  .ys-splash-bottom {
+    position: fixed;
+    bottom: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #ffffff;
+    width: max-content;
+  }
+
+  .ys-splash-spinner {
+    width: 42px;
+    height: 42px;
+    border: 3.5px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: ysSpin 0.9s linear infinite;
+    margin-bottom: 14px;
+  }
+
+  .ys-splash-title {
+    font-size: 19px;
+    font-weight: 600;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .ys-splash-sub {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.92);
+    margin-top: 4px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  @keyframes ysSpin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+
+<script>
+  (function () {
+    const splash = document.getElementById("ysSplash");
+    if (!splash) return;
+
+    // Har refreshda 3 soniya ko'rinib, keyin Home sahifaga o'tadi
+    setTimeout(() => {
+      splash.classList.add("is-done");
+      setTimeout(() => {
+        window.location.href = "{% url 'sales_home' %}";
+      }, 450);
+    }, 3000);
+  })();
+</script>

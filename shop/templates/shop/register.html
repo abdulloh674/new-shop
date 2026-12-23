@@ -1,0 +1,32 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Akount ochish | Yangi Savat{% endblock %}
+
+{% block content %}
+    <section class="account-page">
+        <div class="account-panel">
+            <span class="account-page-icon" aria-hidden="true">✨</span>
+            <p class="eyebrow">YANGI SAVATGA XUSH KELIBSIZ</p>
+            <h1>Akount ochish</h1>
+            <p class="account-intro">Ma’lumotlaringizni kiriting va xaridni boshlang.</p>
+            <form method="post" class="account-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+                {% for field in form %}
+                    <div class="form-field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <button class="primary-button" type="submit">Akount yaratish</button>
+            </form>
+            <p class="account-switch">Akountingiz bormi? <a href="{% url 'shop:login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}">Kirish</a></p>
+        </div>
+    </section>
+{% endblock %}

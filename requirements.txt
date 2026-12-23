@@ -1,0 +1,5 @@
+Django==6.1.2
+djangorestframework==3.18.3
+gunicorn
+whitenoise
+python-dotenv

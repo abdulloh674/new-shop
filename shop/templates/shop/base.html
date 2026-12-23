@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Yangi Savat{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'shop/css/store.css' %}?v=5">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header class="store-header">
+        <div class="header-inner">
+            <a class="brand" href="{% url 'shop:sales_home' %}"><span aria-hidden="true">🛒</span> Yangi Savat</a>
+            <nav class="site-navigation" aria-label="Asosiy menyu">
+                <a class="nav-store-link" href="{% url 'shop:sales_home' %}">Do‘kon</a>
+                <span class="members-badge"><span aria-hidden="true">👥</span> <strong>{{ registered_user_count }}</strong> a’zo</span>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'shop:cart' %}">Savat</a>
+                    <span class="account-chip">
+                        <span class="account-avatar" aria-hidden="true">{{ account_display_name|first|upper }}</span>
+                        <span class="account-greeting">Salom, {{ account_display_name }}</span>
+                    </span>
+                    <a class="delete-account-link" href="{% url 'shop:delete_account' %}">Delete</a>
+                {% else %}
+                    <a class="login-link" href="{% url 'shop:login' %}">Kirish</a>
+                    <a class="signup-link" href="{% url 'shop:register' %}">Akount ochish</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="page-container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="store-footer">Yangi Savat · Kundalik xaridlaringiz bir joyda</footer>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

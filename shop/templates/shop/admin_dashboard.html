@@ -1,0 +1,113 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Admin panel | Yangi Savat{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'shop/css/admin-dashboard.css' %}">
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'shop/js/admin-dashboard.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+    <section class="admin-dashboard" data-order-updates-url="{% url 'shop:admin_order_updates' %}" data-latest-order-id="{{ latest_order_id }}">
+        <header class="admin-dashboard-header">
+            <div>
+                <p class="eyebrow">YANGI SAVAT · ADMIN</p>
+                <h1>Buyurtmalar</h1>
+                <p class="admin-dashboard-intro">Buyurtmalarni kartochkalar orasida surib ko‘ring va keraklisini tahrirlang.</p>
+            </div>
+            <nav class="admin-dashboard-actions" aria-label="Admin amallari">
+                <a class="secondary-button" href="?q={{ search_query|urlencode }}&amp;delivery={{ selected_delivery_method|urlencode }}">Yangilash</a>
+                {% if perms.shop.view_product %}
+                    <a class="secondary-button" href="{% url 'admin:shop_product_changelist' %}">Mahsulotlarni boshqarish</a>
+                {% endif %}
+                <a class="secondary-button" href="{% url 'admin:shop_saleorder_changelist' %}">Jadval ko‘rinishi</a>
+                <a class="admin-dashboard-link" href="{% url 'admin:index' %}">Django admin</a>
+            </nav>
+        </header>
+
+        <form method="get" class="admin-order-filters">
+            <label>
+                <span>Qidirish</span>
+                <input type="search" name="q" value="{{ search_query }}" placeholder="Mijoz, telefon yoki mahsulot">
+            </label>
+            <label>
+                <span>Yetkazish usuli</span>
+                <select name="delivery">
+                    <option value="">Barchasi</option>
+                    {% for value, label in delivery_methods %}
+                        <option value="{{ value }}"{% if selected_delivery_method == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button class="admin-filter-button" type="submit">Qidirish</button>
+            {% if search_query or selected_delivery_method %}
+                <a class="admin-filter-reset" href="{% url 'shop:admin_dashboard' %}">Tozalash</a>
+            {% endif %}
+        </form>
+
+        <div class="order-swiper-toolbar">
+            <p>{{ page_obj.paginator.count }} ta buyurtma birligi</p>
+            {% if orders %}
+                <div class="order-swiper-controls">
+                    <span class="order-swiper-position" data-order-position aria-live="polite"></span>
+                    <button type="button" class="order-swiper-button" data-order-previous aria-label="Oldingi buyurtma">←</button>
+                    <button type="button" class="order-swiper-button" data-order-next aria-label="Keyingi buyurtma">→</button>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if orders %}
+            <div class="order-swiper-track" data-order-track tabindex="0" aria-label="Buyurtma kartalari">
+                {% for order in orders %}
+                    <article class="order-card">
+                        <header class="order-card-header">
+                            <div>
+                                <span class="order-card-kicker">BUYURTMA #{{ order.order.pk }}{% if order.unit_count > 1 %} · {{ order.unit_index }}/{{ order.unit_count }}{% endif %}</span>
+                                <h2>{{ order.product.emoji }} {{ order.product.name }}</h2>
+                            </div>
+                            <time datetime="{{ order.order.created_at|date:'c' }}">{{ order.order.created_at|date:"d.m.Y H:i" }}</time>
+                        </header>
+                        <dl class="order-card-details">
+                            <div><dt>Mijoz</dt><dd>{{ order.order.customer_name }}</dd></div>
+                            <div><dt>Telefon</dt><dd><a href="tel:{{ order.order.phone }}">{{ order.order.phone }}</a></dd></div>
+                            <div><dt>Miqdor</dt><dd>{{ order.quantity|floatformat:"-2" }} {{ order.product.unit }}</dd></div>
+                            <div><dt>Birlik narxi</dt><dd>{{ order.unit_price|floatformat:"0" }} so‘m / {{ order.product.unit }}</dd></div>
+                            <div><dt>Jami</dt><dd>{{ order.total_price|floatformat:"0" }} so‘m</dd></div>
+                            <div><dt>Yetkazish</dt><dd>{{ order.order.get_delivery_method_display }}</dd></div>
+                            {% if order.order.delivery_address %}
+                                <div class="order-card-address"><dt>Manzil</dt><dd>{{ order.order.delivery_address }}</dd></div>
+                            {% endif %}
+                        </dl>
+                        <footer class="order-card-footer">
+                            {% if perms.shop.change_saleorder %}
+                                <a class="order-card-edit" href="{% url 'admin:shop_saleorder_change' order.order.pk %}">Buyurtmani tahrirlash →</a>
+                            {% endif %}
+                            {% if order.order.customer %}
+                                <span>Akkaunt: {{ order.order.customer.username }}</span>
+                            {% endif %}
+                        </footer>
+                    </article>
+                {% endfor %}
+            </div>
+            {% if page_obj.has_other_pages %}
+                <nav class="admin-order-pagination" aria-label="Buyurtma sahifalari">
+                    {% if page_obj.has_previous %}
+                        <a href="?q={{ search_query|urlencode }}&amp;delivery={{ selected_delivery_method|urlencode }}&amp;page={{ page_obj.previous_page_number }}">← Oldingi</a>
+                    {% else %}
+                        <span></span>
+                    {% endif %}
+                    <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}
+                        <a href="?q={{ search_query|urlencode }}&amp;delivery={{ selected_delivery_method|urlencode }}&amp;page={{ page_obj.next_page_number }}">Keyingi →</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <p class="admin-orders-empty">Bu qidiruv bo‘yicha buyurtmalar topilmadi.</p>
+        {% endif %}
+    </section>
+{% endblock %}

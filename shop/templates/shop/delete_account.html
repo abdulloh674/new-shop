@@ -1,0 +1,23 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Akkauntni o‘chirish | Yangi Savat{% endblock %}
+
+{% block content %}
+    <section class="account-page">
+        <div class="account-panel delete-account-panel">
+            <span class="delete-warning-icon" aria-hidden="true">!</span>
+            <p class="eyebrow">AKKAUNT SOZLAMALARI</p>
+            <h1>Akkauntni o‘chirasizmi?</h1>
+            <p class="account-intro">
+                Akkauntingiz o‘chiriladi. Avvalgi buyurtmalaringiz tarixi saqlanib qoladi.
+            </p>
+            <div class="delete-actions">
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="confirm-delete-button" type="submit">Ha, o‘chirish</button>
+                </form>
+                <a class="cancel-delete-button" href="{% url 'shop:sales_home' %}">Bekor qilish</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}
